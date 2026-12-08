@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 
 from config import settings
 from database import close_db, init_db
-from routers import auth, expenses
+from routers import auth, expenses, profile
 
 
 @asynccontextmanager
@@ -55,6 +55,7 @@ async def global_exception_handler(request: Request, exc: Exception):
 
 app.include_router(auth.router)
 app.include_router(expenses.router)
+app.include_router(profile.router)
 
 
 @app.get("/")

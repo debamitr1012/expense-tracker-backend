@@ -4,11 +4,23 @@ from decimal import Decimal
 import pymongo
 from beanie import Document, PydanticObjectId
 from bson.decimal128 import Decimal128
-from pydantic import Field, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 
 def _utcnow() -> datetime:
     return datetime.now(timezone.utc)
+
+
+class InvestmentItem(BaseModel):
+    name: str
+    monthly_amount: Decimal
+
+    @field_validator("monthly_amount", mode="before")
+    @classmethod
+    def convert_bson_decimal128(cls, value: object) -> object:
+        if isinstance(value, Decimal128):
+            return value.to_decimal()
+        return value
 
 
 class User(Document):
@@ -16,7 +28,17 @@ class User(Document):
     username: str
     password_hash: str | None = None
     google_id: str | None = None
+    company: str = ""
+    annual_salary: Decimal | None = None
+    ongoing_investments: list[InvestmentItem] = Field(default_factory=list)
     created_at: datetime = Field(default_factory=_utcnow)
+
+    @field_validator("annual_salary", mode="before")
+    @classmethod
+    def convert_bson_annual_salary(cls, value: object) -> object:
+        if isinstance(value, Decimal128):
+            return value.to_decimal()
+        return value
 
     class Settings:
         name = "users"
