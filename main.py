@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -6,7 +7,9 @@ from fastapi.responses import JSONResponse
 
 from config import settings
 from database import close_db, init_db
-from routers import auth, expenses
+from routers import auth, expenses, profile
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
@@ -47,14 +50,19 @@ app.add_middleware(
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     """Ensure unhandled exceptions return application/json with CORS headers instead of text/plain."""
+    logger.error(
+        "Unhandled API exception",
+        exc_info=(type(exc), exc, exc.__traceback__),
+    )
     return JSONResponse(
         status_code=500,
-        content={"detail": f"Internal server error: {str(exc)}"},
+        content={"detail": "Internal server error."},
     )
 
 
 app.include_router(auth.router)
 app.include_router(expenses.router)
+app.include_router(profile.router)
 
 
 @app.get("/")

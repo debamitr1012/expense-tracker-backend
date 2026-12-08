@@ -25,6 +25,40 @@ class AuthResponseDto(BaseModel):
     username: str
 
 
+class InvestmentProfileDto(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    monthly_amount: Decimal = Field(
+        gt=Decimal("0"),
+        le=Decimal("1000000000"),
+    )
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Investment name cannot be empty.")
+        return value
+
+
+class UserProfileDto(BaseModel):
+    company: str = Field(default="", max_length=150)
+    annual_salary: Decimal | None = Field(
+        default=None,
+        gt=Decimal("0"),
+        le=Decimal("1000000000000"),
+    )
+    ongoing_investments: list[InvestmentProfileDto] = Field(
+        default_factory=list,
+        max_length=50,
+    )
+
+    @field_validator("company")
+    @classmethod
+    def strip_company(cls, value: str) -> str:
+        return value.strip()
+
+
 class ExpenseDto(BaseModel):
     description: str = Field(min_length=1, max_length=200)
     amount: Decimal = Field(gt=Decimal("0"), le=Decimal("1000000"))
