@@ -14,7 +14,7 @@ class Settings(BaseSettings):
     )
     database_name: str = "expensetracker"
 
-    jwt_key: str = Field(default="", alias="JWT_KEY")
+    jwt_key: str = Field(min_length=32, alias="JWT_KEY")
     jwt_issuer: str = "ExpenseTrackerApi"
     jwt_audience: str = "ExpenseTrackerClient"
     jwt_expiry_minutes: int = 1440

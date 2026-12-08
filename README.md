@@ -37,7 +37,7 @@ pip install -r requirements.txt
 # Copy the example env file and edit the secret
 copy .env.example .env   # Windows
 # cp .env.example .env    # macOS/Linux
-# IMPORTANT: change JWT_KEY in .env to your own long random secret.
+# IMPORTANT: set JWT_KEY in .env to a random secret of at least 32 characters.
 
 # Run — collections and indexes are created automatically on startup
 uvicorn main:app --reload --port 5050
