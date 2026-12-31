@@ -1,11 +1,12 @@
-from fastapi import APIRouter, HTTPException, status
+from beanie import PydanticObjectId
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from google.auth.transport import requests
 from google.oauth2 import id_token
 
 from config import settings
 from models import User
-from schemas import AuthResponseDto, GoogleLoginDto, LoginDto, RegisterDto
-from security import create_token, hash_password, verify_password
+from schemas import AuthResponseDto, GoogleLoginDto, LoginDto, PasswordUpdateDto, RegisterDto
+from security import create_token, get_current_user_id, hash_password, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -33,8 +34,8 @@ async def register(dto: RegisterDto) -> AuthResponseDto:
 
 @router.post("/login", response_model=AuthResponseDto)
 async def login(dto: LoginDto) -> AuthResponseDto:
-    username = dto.username.strip().lower()
-    user = await User.find_one(User.username == username)
+    identifier = dto.username.strip().lower()
+    user = await User.find_one(User.username == identifier)
 
     if user is None or user.password_hash is None or not verify_password(dto.password, user.password_hash):
         raise HTTPException(
@@ -43,6 +44,20 @@ async def login(dto: LoginDto) -> AuthResponseDto:
         )
 
     return AuthResponseDto(token=create_token(user), name=user.name, username=user.username)
+
+
+@router.put("/password", status_code=status.HTTP_204_NO_CONTENT)
+async def update_password(
+    dto: PasswordUpdateDto,
+    user_id: PydanticObjectId = Depends(get_current_user_id),
+) -> Response:
+    user = await User.find_one(User.id == user_id)
+    if user is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found.")
+
+    user.password_hash = hash_password(dto.password)
+    await user.save()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.post("/google", response_model=AuthResponseDto)

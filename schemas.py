@@ -15,6 +15,10 @@ class LoginDto(BaseModel):
     password: str
 
 
+class PasswordUpdateDto(BaseModel):
+    password: str = Field(min_length=6)
+
+
 class GoogleLoginDto(BaseModel):
     credential: str = Field(min_length=1)
 
